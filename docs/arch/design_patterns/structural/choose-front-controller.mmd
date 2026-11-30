@@ -1,0 +1,27 @@
+flowchart TD
+    S(["Application receives<br/>many kinds of requests<br/>web, REST, messages"]) --> Q1{"Is it a request-driven<br/>application with<br/>more than a few<br/>endpoints?"}
+    Q1 -- No --> DIRECT["Handle requests directly<br/>one servlet or handler<br/>is enough"]
+    Q1 -- Yes --> Q2{"Is cross-cutting logic<br/>auth, logging, i18n,<br/>validation duplicated<br/>across handlers?"}
+
+    Q2 -- No --> Q3{"Do you need central<br/>routing or URL mapping<br/>to handlers?"}
+    Q3 -- No --> PAGE["Page Controller<br/>one controller per<br/>page or action"]
+    Q3 -- Yes --> FC
+    Q2 -- Yes --> Q4{"Is the logic only<br/>pre or post processing<br/>that never chooses<br/>the handler?"}
+
+    Q4 -- Yes --> FILT["Servlet Filter or<br/>Intercepting Filter<br/>chain of responsibility"]
+    Q4 -- No --> FC["Front Controller<br/>single entry point<br/>that receives every request,<br/>applies common logic,<br/>dispatches to handlers"]
+
+    FC --> Q5{"Are the clients separate<br/>services behind<br/>one public API?"}
+    Q5 -- Yes --> GW["Add API Gateway<br/>front controller<br/>at system level"]
+    Q5 -- No --> Q6{"Is the controller<br/>growing business logic<br/>or large switch<br/>statements?"}
+    GW --> Q6
+
+    Q6 -- Yes --> REFACT["Delegate to handlers<br/>command or handler<br/>mapping registry,<br/>keep controller thin"]
+    Q6 -- No --> Q7{"Do handlers return views?"}
+    REFACT --> Q7
+    Q7 -- Yes --> VIEW["Add view resolver<br/>handler returns logical<br/>view name or model"]
+    Q7 -- No --> OK(["Done"])
+    VIEW --> OK
+
+    FC -.-> EX["Java examples<br/>Spring DispatcherServlet,<br/>Spring WebFlux<br/>DispatcherHandler,<br/>JSF FacesServlet,<br/>Struts ActionServlet,<br/>Spring Cloud Gateway"]
+    OK -.-> WARN["Cautions<br/>single point of failure<br/>and bottleneck,<br/>keep it stateless,<br/>no business logic inside,<br/>do not duplicate the<br/>framework front controller"]

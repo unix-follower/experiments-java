@@ -1,0 +1,38 @@
+flowchart TD
+    S(["You need to add responsibilities<br/>to an object"]) --> Q1{"Should the added<br/>behavior apply<br/>to individual objects,<br/>not the whole class?"}
+    Q1 -- No --> INH0["Plain inheritance or modify the class<br/>behavior is the same for all instances"]
+    Q1 -- Yes --> Q2{"Must the client keep using<br/>the same interface as<br/>the wrapped object?"}
+
+    Q2 -- No --> Q3{"What do you need instead?"}
+    Q3 -- "Convert to<br/>a different interface" --> ADP["Adapter"]
+    Q3 -- "Simplify<br/>a complex subsystem" --> FAC["Facade"]
+    Q3 -- "Control access,<br/>lazy load, auth, remote" --> PRX["Proxy"]
+
+    Q2 -- Yes --> Q4{"Is the goal to add behavior<br/>rather than control<br/>access to the object?"}
+    Q4 -- No --> PRX
+    Q4 -- Yes --> Q5{"Must behaviors be added<br/>or removed<br/>at runtime or by config?"}
+
+    Q5 -- No --> Q6{"Would subclassing cause<br/>class explosion<br/>for combinations<br/>of features? 2^N subclasses"}
+    Q6 -- No --> Q7{"Is the class final<br/>or can't be subclassed<br/>or is there a single<br/>fixed extension?"}
+    Q7 -- No --> INH["Simple inheritance"]
+    Q7 -- Yes --> Q8
+    Q6 -- Yes --> Q8{"Should extensions be combinable<br/>and stackable in any order?"}
+    Q5 -- Yes --> Q8
+
+    Q8 -- No --> Q9{"Do you only swap<br/>one algorithm<br/>inside the object?"}
+    Q9 -- Yes --> STR["Strategy"]
+    Q9 -- No --> INH
+    Q8 -- Yes --> Q10{"Does each handler decide<br/>whether to stop or pass<br/>the request along<br/>the chain?"}
+    Q10 -- Yes --> COR["Chain of Responsibility"]
+    Q10 -- No --> Q11{"Is it a tree where one call<br/>fans out to many children?"}
+    Q11 -- Yes --> COMP["Composite"]
+    Q11 -- No --> DEC["Decorator"]
+
+    DEC --> HOW["Component interface,<br/>concrete component,<br/>abstract decorator holds<br/>a Component (composition)<br/>and delegates,<br/>concrete decorators<br/>add behavior<br/>before or after<br/>the delegated call"]
+    HOW --> Q12{"Does the component<br/>interface have<br/>many methods<br/>or is it expensive<br/>to forward each one?"}
+    Q12 -- Yes --> BASE["Provide a base decorator<br/>that forwards all calls<br/>subclasses override<br/>only what they change"]
+    Q12 -- No --> OK(["Done"])
+    BASE --> OK
+
+    DEC -.-> EX["Java examples<br/>BufferedInputStream<br/>/ DataInputStream (java.io),<br/>Collections<br/>.unmodifiableList,<br/>synchronizedList,<br/>HttpServletRequestWrapper,<br/>Spring BeanPostProcessor"]
+    OK -.-> WARN["Cautions<br/>order of wrapping matters,<br/>many small classes and<br/>deep stacks are<br/>hard to debug,<br/>decorator is not identical to<br/>the wrapped object so<br/>avoid equality and<br/>instanceof checks,<br/>keep decorators stateless<br/>where possible"]

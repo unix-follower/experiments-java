@@ -1,0 +1,34 @@
+flowchart TD
+    S(["A class needs<br/>new interfaces<br/>or capabilities<br/>without changing<br/>the class itself"]) --> Q1{"Are the needed capabilities<br/>known now and stable?"}
+    Q1 -- Yes --> Q2{"Does every client need<br/>all of them?"}
+    Q2 -- Yes --> INH["Implement<br/>the interfaces directly<br/>or use inheritance"]
+    Q2 -- No --> Q3{"Can you extend it<br/>by wrapping one object<br/>behind the same interface?"}
+    Q3 -- Yes --> DEC["Decorator"]
+    Q3 -- No --> ISP["Split into small interfaces<br/>Interface Segregation"]
+
+    Q1 -- No --> Q4{"Will new capabilities<br/>be added later<br/>by other modules<br/>or plugins?"}
+    Q4 -- No --> Q5{"Is the extra work<br/>a new operation<br/>over a fixed set of types?"}
+    Q5 -- Yes --> VIS["Visitor"]
+    Q5 -- No --> STR["Strategy or<br/>simple composition"]
+
+    Q4 -- Yes --> Q6{"Do clients ask<br/>the object for a capability<br/>by type at runtime?"}
+    Q6 -- No --> Q7{"Do you only convert<br/>one interface<br/>to another?"}
+    Q7 -- Yes --> ADP["Adapter"]
+    Q7 -- No --> PLUG["Plugin or ServiceLoader<br/>discovery of<br/>implementations"]
+
+    Q6 -- Yes --> Q8{"Can the subject do<br/>without the extension<br/>so clients must handle<br/>absence?"}
+    Q8 -- No --> INH
+    Q8 -- Yes --> Q9{"Must extensions<br/>keep their own state<br/>or be created lazily<br/>per subject?"}
+    Q9 -- Yes --> EO["Extension Object<br/>subject exposes<br/>getExtension(type),<br/>each extension has its own<br/>interface and state"]
+    Q9 -- No --> Q10{"Is a single shared<br/>lookup context enough<br/>one registry<br/>for many objects?"}
+    Q10 -- Yes --> REG["Registry or Lookup service"]
+    Q10 -- No --> EO
+
+    EO --> HOW["Subject interface with<br/>getExtension(Class),<br/>extension interfaces,<br/>internal Map of Class<br/>to extension,<br/>return Optional or<br/>null when unsupported"]
+    HOW --> Q11{"Should extensions<br/>be created on demand?"}
+    Q11 -- Yes --> LAZY["Extension factory per type<br/>create and cache on<br/>first request"]
+    Q11 -- No --> OK(["Done"])
+    LAZY --> OK
+
+    EO -.-> EX["Java examples<br/>Eclipse<br/>IAdaptable.getAdapter,<br/>NetBeans Lookup,<br/>javax.accessibility<br/>AccessibleContext,<br/>ServiceLoader for discovery"]
+    OK -.-> WARN["Cautions<br/>runtime type lookup loses<br/>compile time safety,<br/>clients must handle missing<br/>extensions,<br/>avoid a god registry,<br/>keep extension interfaces<br/>small and documented"]

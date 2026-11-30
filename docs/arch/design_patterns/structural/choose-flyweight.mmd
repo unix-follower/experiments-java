@@ -1,0 +1,29 @@
+flowchart TD
+    S(["App creates a huge number<br/>of similar objects<br/>and memory use is high"]) --> Q1{"Is memory a measured<br/>problem<br/>profiler, heap dump,<br/>OOM?"}
+    Q1 -- No --> PLAIN["Use plain objects<br/>do not optimize<br/>prematurely"]
+    Q1 -- Yes --> Q2{"Can object state<br/>be split into<br/>intrinsic shared state<br/>and extrinsic<br/>context state?"}
+
+    Q2 -- No --> ALT{"What is the real need?"}
+    ALT -- "Reuse expensive<br/>mutable objects<br/>connections, threads" --> POOL["Object Pool"]
+    ALT -- "Avoid recomputing<br/>results" --> CACHE["Caching or<br/>memoization"]
+    ALT -- "Huge homogeneous<br/>data sets" --> ARR["Primitive arrays,<br/>columnar layout,<br/>compression"]
+
+    Q2 -- Yes --> Q3{"Do many objects share<br/>identical intrinsic values<br/>high duplication<br/>few distinct combinations?"}
+    Q3 -- No --> PLAIN
+    Q3 -- Yes --> Q4{"Can the intrinsic state be<br/>immutable and the client<br/>supply extrinsic state<br/>per call cheaply?"}
+
+    Q4 -- No --> POOL
+    Q4 -- Yes --> Q5{"Does code rely on<br/>per-object identity<br/>or per-instance mutation?"}
+    Q5 -- Yes --> PLAIN
+    Q5 -- No --> FLY["Flyweight<br/>immutable shared objects<br/>fetched from a factory<br/>that caches by key"]
+
+    FLY --> Q6{"Can the set of<br/>flyweights grow<br/>without bound?"}
+    Q6 -- Yes --> EVICT["Use weak references<br/>or bounded cache<br/>to evict unused<br/>flyweights"]
+    Q6 -- No --> Q7{"Is the factory accessed<br/>from many threads?"}
+    EVICT --> Q7
+    Q7 -- Yes --> TS["Thread-safe factory<br/>ConcurrentHashMap.<br/>computeIfAbsent"]
+    Q7 -- No --> OK(["Done"])
+    TS --> OK
+
+    FLY -.-> EX["Java examples<br/>Integer.valueOf,<br/>Boolean.valueOf,<br/>Character.valueOf,<br/>String.intern,<br/>enums,<br/>Collections.emptyList"]
+    OK -.-> WARN["Cautions<br/>flyweights<br/>must be immutable,<br/>measure memory before<br/>and after,<br/>extrinsic state adds<br/>code complexity,<br/>factory is shared state"]

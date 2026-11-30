@@ -1,0 +1,36 @@
+flowchart TD
+    S(["Client needs to use an object<br/>but access to it must be<br/>controlled or intercepted"]) --> Q1{"Must the stand-in expose<br/>the same interface<br/>as the real object?"}
+    Q1 -- No --> Q1A{"What do you need?"}
+    Q1A -- "Convert interface" --> ADP["Adapter"]
+    Q1A -- "Simplify subsystem" --> FAC["Facade"]
+    Q1 -- Yes --> Q2{"Is the goal to add<br/>new responsibilities<br/>chosen by the client<br/>and stackable?"}
+
+    Q2 -- Yes --> DEC["Decorator"]
+    Q2 -- No --> Q3{"What must the proxy<br/>control?"}
+
+    Q3 -- "Delay costly creation<br/>until first use" --> VP["Virtual proxy<br/>lazy loading"]
+    Q3 -- "Check permissions<br/>before calls" --> PP["Protection proxy<br/>authorization"]
+    Q3 -- "Object lives in another<br/>process or machine" --> RP["Remote proxy<br/>stub, REST or gRPC client"]
+    Q3 -- "Store results of<br/>repeated calls" --> CP["Caching proxy"]
+    Q3 -- "Log, meter, count refs<br/>or manage lifecycle" --> SP["Smart reference proxy<br/>logging, metrics,<br/>transactions"]
+
+    VP --> Q4
+    PP --> Q4
+    RP --> Q4
+    CP --> Q4
+    SP --> Q4{"Is the set of proxied types<br/>small and fixed?"}
+
+    Q4 -- Yes --> STATIC["Static proxy<br/>hand-written class that<br/>implements the interface<br/>and delegates"]
+    Q4 -- No --> Q5{"Is the target type<br/>an interface?"}
+    Q5 -- Yes --> JDK["JDK dynamic proxy<br/>java.lang.reflect.Proxy<br/>with InvocationHandler"]
+    Q5 -- No --> Q6{"Is the class non-final<br/>with non-final methods?"}
+    Q6 -- Yes --> BYTE["Subclass proxy<br/>CGLIB, ByteBuddy,<br/>Spring ProxyFactory"]
+    Q6 -- No --> WRAP["Extract an interface<br/>or use AOP weaving<br/>AspectJ"]
+
+    STATIC --> OK(["Done"])
+    JDK --> OK
+    BYTE --> OK
+    WRAP --> OK
+
+    JDK -.-> EX["Java examples<br/>java.lang.reflect.Proxy,<br/>Spring AOP and @Transactional,<br/>Hibernate lazy proxies,<br/>RMI stubs,<br/>Collections.unmodifiableList"]
+    OK -.-> WARN["Cautions<br/>self-invocation bypasses<br/>Spring proxies,<br/>final classes cannot be<br/>subclassed,<br/>added latency and<br/>stack depth,<br/>keep the proxy transparent<br/>to clients"]

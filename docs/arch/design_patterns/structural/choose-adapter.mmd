@@ -1,0 +1,28 @@
+flowchart TD
+    S(["Existing class does not<br/>match the interface<br/>the client expects"]) --> Q1{"Can you modify the class<br/>and is it only used by<br/>this client?"}
+    Q1 -- Yes --> CHG["Change the class directly<br/>rename methods,<br/>implement the target<br/>interface"]
+    Q1 -- No --> Q2{"What do you need<br/>to change?"}
+
+    Q2 -- "Only the shape of<br/>the interface<br/>method names,<br/>types, units, formats" --> Q3{"Is it a legacy,<br/>third-party or<br/>generated class<br/>you cannot or<br/>should not edit?"}
+    Q2 -- "Add behavior,<br/>same interface<br/>logging, caching,<br/>compression" --> DEC["Decorator"]
+    Q2 -- "Control access,<br/>same interface<br/>lazy load, auth, remote" --> PRX["Proxy"]
+    Q2 -- "Simplify a complex<br/>subsystem<br/>one easy entry point" --> FAC["Facade"]
+
+    Q3 -- No --> CHG
+    Q3 -- Yes --> Q4{"Is the mismatch<br/>at a boundary between<br/>two domain models<br/>or bounded contexts?"}
+    Q4 -- Yes --> ACL["Anti-Corruption Layer<br/>adapters + translators<br/>protect your model"]
+    Q4 -- No --> Q5{"Must one adapter<br/>wrap several adaptee<br/>subclasses or work with<br/>any implementation?"}
+
+    Q5 -- Yes --> OBJ["Object adapter<br/>composition:<br/>holds the adaptee,<br/>implements<br/>the target interface"]
+    Q5 -- No --> Q6{"Do you need to override<br/>adaptee behavior<br/>and can accept<br/>inheriting from it?"}
+    Q6 -- "No" --> OBJ
+    Q6 -- "Yes" --> CLS["Class adapter<br/>extends adaptee<br/>+ implements target<br/>Java has single inheritance,<br/>so adaptee must be a class"]
+
+    OBJ --> Q7{"Must the adapted object<br/>be usable<br/>through both interfaces?"}
+    CLS --> Q7
+    Q7 -- Yes --> TWO["Two-way adapter<br/>implements both interfaces"]
+    Q7 -- No --> OK(["Done"])
+    TWO --> OK
+
+    OBJ -.-> EX["Java examples<br/>InputStreamReader<br/>(InputStream to Reader),<br/>Arrays.asList,<br/>Collections.enumeration,<br/>Executors.callable,<br/>Spring HandlerAdapter"]
+    OK -.-> WARN["Cautions<br/>keep adapters thin<br/>and logic free,<br/>many adapters on<br/>one class<br/>signal a design smell,<br/>test the mapping<br/>edge cases and nulls"]
