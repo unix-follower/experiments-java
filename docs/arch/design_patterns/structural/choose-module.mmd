@@ -1,0 +1,30 @@
+flowchart TD
+    S(["Related classes should be<br/>grouped behind a small<br/>public API with hidden<br/>internals"]) --> Q1{"Is the group small and used<br/>by a single package?"}
+    Q1 -- Yes --> PKG["Package-private classes<br/>expose one public class<br/>no module needed"]
+    Q1 -- No --> Q2{"Do you only need<br/>global helper functions<br/>with no state?"}
+
+    Q2 -- Yes --> UTIL["Final utility class<br/>private constructor,<br/>static methods"]
+    Q2 -- No --> Q3{"Do you need strong<br/>encapsulation enforced<br/>by the runtime and compiler,<br/>not just convention?"}
+
+    Q3 -- No --> Q4{"Is the main goal separate<br/>build, versioning<br/>or ownership?"}
+    Q4 -- Yes --> BUILD["Build module<br/>Gradle subproject or<br/>Maven module with<br/>api and impl split"]
+    Q4 -- No --> PKG
+    Q3 -- Yes --> Q5{"Can all dependencies<br/>be modular or automatic<br/>modules, with no split<br/>packages?"}
+
+    Q5 -- No --> BUILD
+    Q5 -- Yes --> JPMS["JPMS module<br/>module-info.java:<br/>requires, exports,<br/>opens"]
+
+    JPMS --> Q6{"Must callers pick<br/>implementations at runtime<br/>without depending<br/>on them?"}
+    Q6 -- Yes --> SVC["Services<br/>uses and provides<br/>with ServiceLoader"]
+    Q6 -- No --> Q7{"Is the module used<br/>reflectively by frameworks<br/>such as Spring or Jackson?"}
+    SVC --> Q7
+
+    Q7 -- Yes --> OPEN["Use opens or<br/>opens to specific modules<br/>only for needed packages"]
+    Q7 -- No --> Q8{"Do modules depend on<br/>each other in a cycle?"}
+    OPEN --> Q8
+    Q8 -- Yes --> BREAK["Break the cycle<br/>extract shared API module<br/>or invert dependency"]
+    Q8 -- No --> OK(["Done"])
+    BREAK --> OK
+
+    JPMS -.-> EX["Java examples<br/>java.base, java.sql,<br/>java.logging,<br/>ServiceLoader providers,<br/>jlink runtime images"]
+    OK -.-> WARN["Cautions<br/>export only the API packages,<br/>avoid split packages,<br/>avoid blanket open module,<br/>keep module granularity<br/>coarse enough,<br/>test with module path"]

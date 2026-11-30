@@ -1,0 +1,26 @@
+flowchart TD
+    S(["Need to tag classes<br/>with a capability or<br/>property so other code<br/>can treat them differently"]) --> Q1{"Does the tag carry<br/>behavior, i.e. methods<br/>implementers<br/>must provide?"}
+    Q1 -- Yes --> IFACE["Regular interface<br/>or abstract class<br/>with real methods"]
+    Q1 -- No --> Q2{"Is the tag applied to<br/>anything other than<br/>classes and interfaces<br/>methods, fields, params?"}
+
+    Q2 -- Yes --> ANN["Marker annotation<br/>retention and target<br/>control where it applies"]
+    Q2 -- No --> Q3{"Does the tag need<br/>parameters or<br/>per-use metadata?"}
+    Q3 -- Yes --> ANN
+    Q3 -- No --> Q4{"Do you want the compiler<br/>to enforce the tag<br/>on method parameters<br/>and return types?"}
+
+    Q4 -- Yes --> MI["Marker interface<br/>empty interface<br/>defines a type<br/>usable in signatures<br/>and generics bounds"]
+    Q4 -- No --> Q5{"Is the tag a single<br/>value known per instance<br/>at runtime, not per class?"}
+    Q5 -- Yes --> FLAG["Field, enum or<br/>EnumSet of traits"]
+    Q5 -- No --> Q6{"Must it be inherited<br/>by all subclasses and<br/>checked with instanceof?"}
+
+    Q6 -- Yes --> MI
+    Q6 -- No --> ANN
+
+    MI --> Q7{"Is it a library API<br/>consumed by code you<br/>do not control?"}
+    ANN --> Q7
+    Q7 -- Yes --> DOC["Document the contract<br/>in Javadoc: what the tag<br/>promises and who checks it"]
+    Q7 -- No --> OK(["Done"])
+    DOC --> OK
+
+    MI -.-> EX["Java examples<br/>Serializable, Cloneable,<br/>RandomAccess,<br/>EventListener,<br/>annotations: Override,<br/>Deprecated,<br/>FunctionalInterface"]
+    OK -.-> WARN["Cautions<br/>marker interfaces cannot be<br/>removed in subclasses,<br/>annotations are not checked<br/>by the compiler unless<br/>processed,<br/>contract lives in docs only,<br/>prefer annotations<br/>in new code"]

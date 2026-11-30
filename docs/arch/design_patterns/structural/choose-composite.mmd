@@ -1,0 +1,36 @@
+flowchart TD
+    S(["Clients must treat<br/>single objects<br/>and groups of objects<br/>the same way"]) --> Q1{"Is the data<br/>a part-whole hierarchy<br/>where groups contain items<br/>or other groups?"}
+    Q1 -- No --> FLAT["Use a plain collection or list<br/>no Composite needed"]
+    Q1 -- Yes --> Q2{"Should client code ignore<br/>the difference between<br/>a leaf and a container?"}
+
+    Q2 -- No --> VIS0["Handle node types explicitly<br/>sealed types<br/>+ pattern matching,<br/>or Visitor"]
+    Q2 -- Yes --> Q3{"Is the operation<br/>applied recursively<br/>to the whole tree?<br/>render, price, size,<br/>validate, execute"}
+
+    Q3 -- No --> Q4{"Do you only add behavior to one object<br/>behind the same interface?<br/>logging, caching, compression"}
+    Q4 -- Yes --> DEC["Decorator"]
+    Q4 -- No --> FAC["Facade or a simple<br/>container class"]
+
+    Q3 -- Yes --> Q5{"Is the tree shape fixed<br/>and known at compile time?"}
+    Q5 -- Yes --> REC["Consider records / sealed<br/>interfaces with a<br/>recursive method<br/>Composite may be overkill"]
+    Q5 -- No --> Q6{"Must leaf and composite<br/>share one interface<br/>so clients<br/>never check types?"}
+    Q6 -- No --> VIS0
+    Q6 -- Yes --> COMP["Composite<br/>Component interface,<br/>Leaf,<br/>Composite holds<br/>List of Component<br/>and delegates to children"]
+
+    COMP --> Q7{"Where do child<br/>management methods live:<br/>add, remove, getChild?"}
+    Q7 -- "On Component<br/>maximum transparency" --> TRANS["Transparent variant<br/>leaf throws<br/>UnsupportedOperationException<br/>or does nothing"]
+    Q7 -- "Only on Composite<br/>type safety" --> SAFE["Safe variant<br/>clients downcast to manage children"]
+
+    TRANS --> Q8
+    SAFE --> Q8{"Do you need extra<br/>capabilities?"}
+    Q8 -- "New operations<br/>added often<br/>across node types" --> V["Add Visitor on top"]
+    Q8 -- "Traverse in a custom order" --> IT["Add Iterator"]
+    Q8 -- "Build complex trees<br/>step by step" --> BLD["Add Builder"]
+    Q8 -- "Many identical<br/>shared leaves" --> FLY["Add Flyweight for leaves"]
+    Q8 -- "Nothing more" --> OK(["Done"])
+    V --> OK
+    IT --> OK
+    BLD --> OK
+    FLY --> OK
+
+    COMP -.-> EX["Java examples<br/>java.awt.Container<br/>and Component,<br/>Swing JComponent,<br/>javax.faces UIComponent,<br/>Spring CompositeFilter,<br/>Hibernate Criteria Predicate trees"]
+    OK -.-> WARN["Cautions<br/>avoid cycles in the tree,<br/>watch recursion depth<br/>on deep trees,<br/>keep the Component<br/>interface small,<br/>decide parent references<br/>and child ordering up front"]

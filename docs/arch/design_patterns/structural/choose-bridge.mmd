@@ -1,0 +1,26 @@
+flowchart TD
+    S(["Class hierarchy grows<br/>or may grow along<br/>more than one axis"]) --> Q1{"Are there two independent<br/>dimensions of variation<br/>e.g. abstraction<br/>x implementation,<br/>shape x renderer?"}
+    Q1 -- No --> Q2{"Do you only need<br/>to swap an algorithm<br/>or behavior<br/>inside one class?"}
+    Q2 -- Yes --> STR["Strategy"]
+    Q2 -- No --> Q3{"Is there only one<br/>implementation<br/>and no real<br/>second one planned?"}
+    Q3 -- Yes --> YAGNI["No pattern<br/>plain class or interface,<br/>YAGNI"]
+    Q3 -- No --> INH["Simple inheritance or<br/>interface implementations"]
+
+    Q1 -- Yes --> Q4{"Would combining them<br/>by inheritance<br/>cause class explosion? M x N subclasses"}
+    Q4 -- No --> INH
+    Q4 -- Yes --> Q5{"Is the mismatch between<br/>existing, already built<br/>incompatible classes<br/>you must make work<br/>together?"}
+    Q5 -- Yes --> ADP["Adapter<br/>retrofit after the fact"]
+    Q5 -- No --> Q6{"Must the two sides evolve<br/>independently:<br/>separate teams, modules,<br/>release cycles?"}
+
+    Q6 -- Yes --> BR["Bridge"]
+    Q6 -- No --> Q7{"Must the implementation<br/>be chosen or switched<br/>at runtime or<br/>by configuration?"}
+    Q7 -- Yes --> BR
+    Q7 -- No --> Q8{"Do you want to hide<br/>implementation details<br/>from clients and<br/>avoid recompiling them?"}
+    Q8 -- Yes --> BR
+    Q8 -- No --> INH
+
+    BR --> HOW["Define<br/>an implementor interface,<br/>the abstraction holds<br/>a reference to it<br/>(composition)<br/>and delegates<br/>low level work to it"]
+    HOW --> OK(["Done"])
+
+    BR -.-> EX["Java examples<br/>JDBC<br/>(Connection/Statement API<br/>over Driver impls),<br/>SLF4J API<br/>with logging bindings,<br/>AWT Component<br/>and native peers"]
+    OK -.-> WARN["Cautions<br/>extra indirection<br/>and more types,<br/>decide the split upfront,<br/>a wrong split is costly,<br/>do not use it for<br/>a single dimension"]

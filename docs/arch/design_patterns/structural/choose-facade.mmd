@@ -1,0 +1,30 @@
+flowchart TD
+    S(["Client must work with<br/>a complex subsystem<br/>of many classes"]) --> Q1{"Is the subsystem small<br/>or already easy<br/>to use directly?"}
+    Q1 -- Yes --> DIR["Use the subsystem directly<br/>no extra layer needed"]
+    Q1 -- No --> Q2{"What is the main goal?"}
+
+    Q2 -- "Convert one interface<br/>to another<br/>the client expects" --> ADP["Adapter"]
+    Q2 -- "Add behavior,<br/>same interface<br/>logging, caching" --> DEC["Decorator"]
+    Q2 -- "Control access,<br/>same interface<br/>lazy load, auth, remote" --> PRX["Proxy"]
+    Q2 -- "Provide a simple<br/>entry point<br/>to many collaborating<br/>classes" --> Q3{"Do many clients repeat<br/>the same multi-step<br/>orchestration or need<br/>to know internal<br/>call order?"}
+
+    Q3 -- No --> Q4{"Do you want to decouple<br/>clients from subsystem<br/>internals or define<br/>a layer boundary?"}
+    Q4 -- No --> DIR
+    Q4 -- Yes --> FAC
+    Q3 -- Yes --> FAC["Facade<br/>one class with<br/>high-level methods<br/>delegating to<br/>subsystem classes"]
+
+    FAC --> Q5{"Do advanced clients<br/>still need fine-grained<br/>control?"}
+    Q5 -- Yes --> OPEN["Keep subsystem<br/>classes public<br/>facade is a convenience,<br/>not a wall"]
+    Q5 -- No --> HIDE["Hide subsystem<br/>package-private classes<br/>or Java modules<br/>exports only the facade"]
+    OPEN --> Q6
+    HIDE --> Q6{"Is the facade growing<br/>into a god object<br/>with unrelated methods<br/>or business logic?"}
+
+    Q6 -- Yes --> SPLIT["Split into several<br/>focused facades<br/>per use case or layer<br/>move logic into subsystem"]
+    Q6 -- No --> Q7{"Does it only coordinate<br/>peers that must talk<br/>to each other?"}
+    SPLIT --> OK
+    Q7 -- Yes --> MED["Consider Mediator<br/>facade is one-way,<br/>mediator is two-way"]
+    Q7 -- No --> OK(["Done"])
+    MED --> OK
+
+    FAC -.-> EX["Java examples<br/>SLF4J LoggerFactory,<br/>java.net.URL.openStream,<br/>Spring JdbcTemplate,<br/>Spring RestClient,<br/>javax.faces FacesContext"]
+    OK -.-> WARN["Cautions<br/>keep the facade thin<br/>and free of business logic,<br/>do not make it a<br/>mandatory single point,<br/>test through the facade<br/>and mock the subsystem"]

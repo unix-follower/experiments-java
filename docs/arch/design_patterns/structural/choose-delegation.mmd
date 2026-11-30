@@ -1,0 +1,33 @@
+flowchart TD
+    S(["One object needs functionality<br/>that another object already provides"]) --> Q1{"Is it a genuine<br/>is-a relationship<br/>that satisfies<br/>Liskov substitution<br/>and do you want to<br/>inherit the whole API?"}
+    Q1 -- Yes --> Q2{"Is the parent<br/>designed for extension<br/>and are you fine with<br/>tight coupling to it?"}
+    Q2 -- Yes --> INH["Inheritance"]
+    Q2 -- No --> Q3
+
+    Q1 -- No --> Q3{"Do you want to reuse only<br/>part of the behavior<br/>or hide the other object<br/>from clients?"}
+    Q3 -- No --> Q4{"Is the behavior<br/>a reusable capability<br/>with no state,<br/>shareable across<br/>unrelated classes?"}
+    Q4 -- Yes --> DEF["Interface default methods<br/>or a static utility class"]
+    Q4 -- No --> Q5
+    Q3 -- Yes --> Q5{"What role does<br/>the other object play?"}
+
+    Q5 -- "Same interface,<br/>adds behavior<br/>logging, caching,<br/>compression" --> DEC["Decorator"]
+    Q5 -- "Same interface,<br/>controls access<br/>lazy load,<br/>auth, remote" --> PRX["Proxy"]
+    Q5 -- "Different interface,<br/>needs translating" --> ADP["Adapter"]
+    Q5 -- "Many subsystem objects<br/>behind one entry point" --> FAC["Facade"]
+    Q5 -- "Algorithm or<br/>state swapped at runtime" --> STR["Strategy or State"]
+    Q5 -- "Just a helper<br/>the class uses internally<br/>no pattern name needed" --> Q6{"Does the helper<br/>need to call back<br/>into the delegator?"}
+
+    Q6 -- No --> DEL["Delegation<br/>hold the helper in<br/>an interface typed field<br/>and forward the calls"]
+    Q6 -- Yes --> CB["Delegation with<br/>self reference<br/>pass this or a callback<br/>to the delegate<br/>so it acts on behalf of<br/>the delegator"]
+
+    DEL --> Q7{"Do you forward<br/>many methods unchanged?"}
+    CB --> Q7
+    Q7 -- Yes --> GEN["Reduce boilerplate<br/>IDE generated delegate<br/>methods,<br/>Lombok @Delegate,<br/>or a Forwarding base class"]
+    Q7 -- No --> Q8{"Should the delegate<br/>be replaceable<br/>for tests or at runtime?"}
+    GEN --> Q8
+    Q8 -- Yes --> INJ["Inject it through<br/>the constructor<br/>depend on an interface,<br/>not a concrete class"]
+    Q8 -- No --> OK(["Done"])
+    INJ --> OK
+
+    DEL -.-> EX["Java examples<br/>Thread delegating<br/>to Runnable,<br/>Collections<br/>.synchronizedList,<br/>Guava ForwardingList,<br/>Swing and AWT<br/>event listeners,<br/>Kotlin 'by' delegation"]
+    OK -.-> WARN["Cautions<br/>delegate calls do not see<br/>the delegator's overrides<br/>unless you pass this<br/>(self problem),<br/>forwarding many methods<br/>is boilerplate,<br/>keep the delegate private<br/>and avoid leaking it"]

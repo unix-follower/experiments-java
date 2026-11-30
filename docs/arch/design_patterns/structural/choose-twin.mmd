@@ -1,0 +1,26 @@
+flowchart TD
+    S(["Class needs behavior from<br/>two unrelated class<br/>hierarchies but Java allows<br/>one superclass only"]) --> Q1{"Can one of the parents be<br/>expressed as an interface<br/>with default methods?"}
+    Q1 -- Yes --> DEF["Interface with<br/>default methods<br/>implement several<br/>interfaces"]
+    Q1 -- No --> Q2{"Is the reuse a has-a<br/>relationship that needs<br/>no overriding of the<br/>other parent's hooks?"}
+
+    Q2 -- Yes --> COMP["Composition and<br/>delegation<br/>hold the second class<br/>as a field"]
+    Q2 -- No --> Q3{"Do both parents need to be<br/>classes with their own state<br/>and call each other's<br/>overridable methods?"}
+
+    Q3 -- No --> COMP
+    Q3 -- Yes --> Q4{"Can you modify the<br/>class hierarchies<br/>and the client code?"}
+    Q4 -- No --> ADP["Adapter or<br/>Decorator<br/>wrap what you cannot<br/>change"]
+    Q4 -- Yes --> TWIN["Twin<br/>split into two child classes,<br/>each extends one parent,<br/>and the twins hold<br/>references to each other"]
+
+    TWIN --> Q5{"Should clients see<br/>one object?"}
+    Q5 -- Yes --> FACADE["Expose a facade or<br/>common interface<br/>that delegates to the twins"]
+    Q5 -- No --> Q6{"Is the twin pair created<br/>in one place?"}
+    FACADE --> Q6
+    Q6 -- No --> FACT["Create both twins in a<br/>factory or constructor<br/>and wire back-references<br/>so they are never<br/>half built"]
+    Q6 -- Yes --> Q7{"Does the pair share<br/>lifecycle and thread access?"}
+    FACT --> Q7
+    Q7 -- Yes --> OK(["Done"])
+    Q7 -- No --> SYNC["Define ownership and<br/>synchronization rules<br/>one owner, shared lock"]
+    SYNC --> OK
+
+    TWIN -.-> EX["Java examples<br/>inner class extending<br/>another class while the<br/>outer class extends the first,<br/>Swing listener adapters<br/>as inner twins"]
+    OK -.-> WARN["Cautions<br/>rarely needed in Java<br/>prefer composition,<br/>twins are tightly coupled<br/>and hard to test alone,<br/>avoid circular reference<br/>leaks, document the pairing"]
