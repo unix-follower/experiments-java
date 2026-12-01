@@ -3,6 +3,7 @@ package org.example.experiments.dsa.graph;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.random.RandomGenerator;
 
 public final class GraphUtils {
     private GraphUtils() {
@@ -17,6 +18,37 @@ public final class GraphUtils {
             adjacencyListGraph.add(new ArrayList<>());
         }
         return adjacencyListGraph;
+    }
+
+    public static double[][] createAdjacencyMatrix(int numOfNodes) {
+        final double[][] matrix = new double[numOfNodes][numOfNodes];
+        for (int i = 0; i < numOfNodes; i++) {
+            for (int j = 0; j < numOfNodes; j++) {
+                matrix[i][j] = Double.POSITIVE_INFINITY; // all nodes are unreachable
+                matrix[i][i] = 0; // zero across the diagonal
+            }
+        }
+        return matrix;
+    }
+
+    public static void addRandomEdges(double[][] matrix, int numOfEdges,
+                                      RandomGenerator generator, boolean allowNegativeEdges) {
+        final int nodes = matrix.length;
+        int count = numOfEdges;
+        while (count-- > 0) {
+            int i = (int) (generator.nextDouble(1) * nodes);
+            int j = (int) (generator.nextDouble(1) * nodes);
+            if (i == j) {
+                continue;
+            }
+            int v = (int) (generator.nextDouble(1) * 100);
+            // Allow negative edges but only very rarely since even one
+            // negative edge can start an avalanche of negative cycles.
+            if (allowNegativeEdges) {
+                v = (generator.nextDouble(1) > 0.005) ? v : -v;
+            }
+            matrix[i][j] = v;
+        }
     }
 
     public static void addDirectedWeightedEdge(List<List<WeightedEdge>> graph, int from, int to) {
@@ -46,5 +78,21 @@ public final class GraphUtils {
     public static void addUndirectedEdge(List<List<Integer>> graph, int from, int to) {
         addDirectedEdge(graph, from, to);
         addDirectedEdge(graph, to, from);
+    }
+
+    /**
+     * @return converts an adjacency matrix to an array of Bellman-Ford edges.
+     */
+    public static WeightedEdge[] matrixToEdges(double[][] matrix) {
+        final int nodes = matrix.length;
+        final List<WeightedEdge> edges = new ArrayList<>();
+        for (int i = 0; i < nodes; i++) {
+            for (int j = 0; j < nodes; j++) {
+                if (i != j && matrix[i][j] != Double.POSITIVE_INFINITY) {
+                    edges.add(new WeightedEdge(i, j, matrix[i][j]));
+                }
+            }
+        }
+        return edges.toArray(new WeightedEdge[0]);
     }
 }
