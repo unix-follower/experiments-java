@@ -7,7 +7,7 @@ public record WeightedEdge(
         Integer from,
         Integer to,
         double weight
-) implements GraphEdge<Integer> {
+) implements WeightedGraphEdge {
     public static WeightedEdge unweighted(Integer from, Integer to) {
         return new WeightedEdge(from, to, 1.0);
     }
