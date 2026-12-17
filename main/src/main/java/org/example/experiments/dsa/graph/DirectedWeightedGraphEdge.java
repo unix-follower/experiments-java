@@ -4,5 +4,5 @@ public record DirectedWeightedGraphEdge(
         GraphVertex from,
         GraphVertex to,
         double weight
-) implements GraphEdge<GraphVertex> {
+) implements GraphEdge<GraphVertex, Double> {
 }

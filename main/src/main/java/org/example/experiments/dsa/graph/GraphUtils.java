@@ -1,11 +1,16 @@
 package org.example.experiments.dsa.graph;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.random.RandomGenerator;
 
 public final class GraphUtils {
+    private static final Logger LOGGER = LoggerFactory.getLogger(GraphUtils.class);
+
     private GraphUtils() {
     }
 
@@ -51,13 +56,22 @@ public final class GraphUtils {
         }
     }
 
-    public static void addDirectedWeightedEdge(List<List<WeightedEdge>> graph, int from, int to) {
+    public static void addDirectedUnweightedEdge(List<List<WeightedGraphEdge>> graph, int from, int to) {
         graph.get(from).add(WeightedEdge.unweighted(from, to));
     }
 
-    public static void addUndirectedWeightedEdge(List<List<WeightedEdge>> graph, int from, int to) {
-        addDirectedWeightedEdge(graph, from, to);
-        addDirectedWeightedEdge(graph, to, from);
+    public static void addUndirectedUnweightedEdge(List<List<WeightedGraphEdge>> graph, int from, int to) {
+        addDirectedUnweightedEdge(graph, from, to);
+        addDirectedUnweightedEdge(graph, to, from);
+    }
+
+    public static void addDirectedWeightedEdge(List<List<WeightedGraphEdge>> graph, int from, int to, double cost) {
+        graph.get(from).add(new WeightedEdge(from, to, cost));
+    }
+
+    public static void addUndirectedWeightedEdge(List<List<WeightedGraphEdge>> graph, int from, int to, double cost) {
+        addDirectedWeightedEdge(graph, from, to, cost);
+        addDirectedWeightedEdge(graph, to, from, cost);
     }
 
     public static void addDirectedEdge(List<List<Integer>> graph, int from, int to) {
@@ -94,5 +108,20 @@ public final class GraphUtils {
             }
         }
         return edges.toArray(new WeightedEdge[0]);
+    }
+
+    public static void printMst(Double mstCost, WeightedGraphEdge[] mst) {
+        if (!LOGGER.isInfoEnabled()) {
+            return;
+        }
+
+        if (mstCost == null) {
+            LOGGER.info("No MST exists");
+        } else {
+            LOGGER.info("MST cost: {}", mstCost);
+            for (var edge : mst) {
+                LOGGER.info(String.format("  %d -> %d (cost %.2f)", edge.from(), edge.to(), edge.weight()));
+            }
+        }
     }
 }

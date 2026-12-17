@@ -22,7 +22,7 @@ class BreadthFirstSearchAlgorithmTest {
     void testSingletonGraph() {
         // given
         final int nodes = 1;
-        final List<List<WeightedEdge>> graph = GraphUtils.createEmptyGraph(nodes);
+        final List<List<WeightedGraphEdge>> graph = GraphUtils.createEmptyGraph(nodes);
         final var algorithm = new BreadthFirstSearchAlgorithm(graph);
         // when
         final List<Integer> path = algorithm.reconstructPath(0, 0);
@@ -34,8 +34,8 @@ class BreadthFirstSearchAlgorithmTest {
     void testTwoNodeGraph() {
         // given
         final int nodes = 2;
-        final List<List<WeightedEdge>> graph = GraphUtils.createEmptyGraph(nodes);
-        GraphUtils.addUndirectedWeightedEdge(graph, 0, 1);
+        final List<List<WeightedGraphEdge>> graph = GraphUtils.createEmptyGraph(nodes);
+        GraphUtils.addUndirectedUnweightedEdge(graph, 0, 1);
         final var algorithm = new BreadthFirstSearchAlgorithm(graph);
 
         // when
@@ -49,9 +49,9 @@ class BreadthFirstSearchAlgorithmTest {
     void testThreeNodeGraph() {
         // given
         final int nodes = 3;
-        final List<List<WeightedEdge>> graph = GraphUtils.createEmptyGraph(nodes);
-        GraphUtils.addUndirectedWeightedEdge(graph, 0, 1);
-        GraphUtils.addUndirectedWeightedEdge(graph, 2, 1);
+        final List<List<WeightedGraphEdge>> graph = GraphUtils.createEmptyGraph(nodes);
+        GraphUtils.addUndirectedUnweightedEdge(graph, 0, 1);
+        GraphUtils.addUndirectedUnweightedEdge(graph, 2, 1);
         final var algorithm = new BreadthFirstSearchAlgorithm(graph);
 
         // when
@@ -70,17 +70,17 @@ class BreadthFirstSearchAlgorithmTest {
         //   3     4     5
         //    \   / \   /
         //      6 --- 7
-        final List<List<WeightedEdge>> graph = GraphUtils.createEmptyGraph(nodes);
-        GraphUtils.addUndirectedWeightedEdge(graph, 0, 1);
-        GraphUtils.addUndirectedWeightedEdge(graph, 1, 2);
-        GraphUtils.addUndirectedWeightedEdge(graph, 0, 3);
-        GraphUtils.addUndirectedWeightedEdge(graph, 1, 4);
-        GraphUtils.addUndirectedWeightedEdge(graph, 2, 5);
-        GraphUtils.addUndirectedWeightedEdge(graph, 3, 6);
-        GraphUtils.addUndirectedWeightedEdge(graph, 4, 6);
-        GraphUtils.addUndirectedWeightedEdge(graph, 4, 7);
-        GraphUtils.addUndirectedWeightedEdge(graph, 5, 7);
-        GraphUtils.addUndirectedWeightedEdge(graph, 6, 7);
+        final List<List<WeightedGraphEdge>> graph = GraphUtils.createEmptyGraph(nodes);
+        GraphUtils.addUndirectedUnweightedEdge(graph, 0, 1);
+        GraphUtils.addUndirectedUnweightedEdge(graph, 1, 2);
+        GraphUtils.addUndirectedUnweightedEdge(graph, 0, 3);
+        GraphUtils.addUndirectedUnweightedEdge(graph, 1, 4);
+        GraphUtils.addUndirectedUnweightedEdge(graph, 2, 5);
+        GraphUtils.addUndirectedUnweightedEdge(graph, 3, 6);
+        GraphUtils.addUndirectedUnweightedEdge(graph, 4, 6);
+        GraphUtils.addUndirectedUnweightedEdge(graph, 4, 7);
+        GraphUtils.addUndirectedUnweightedEdge(graph, 5, 7);
+        GraphUtils.addUndirectedUnweightedEdge(graph, 6, 7);
 
         // when
         final var algorithm = new BreadthFirstSearchAlgorithm(graph);
@@ -95,7 +95,7 @@ class BreadthFirstSearchAlgorithmTest {
         final var random = new Random();
         for (int i = 0, nodes = 1; i < loops; i++, nodes++) {
             // given
-            final List<List<WeightedEdge>> adjListGraph = GraphUtils.createEmptyGraph(nodes);
+            final List<List<WeightedGraphEdge>> adjListGraph = GraphUtils.createEmptyGraph(nodes);
 
             final int startVertex = random.nextInt(1) * nodes;
             final int targetVertex = random.nextInt(1) * nodes;
@@ -131,7 +131,7 @@ class BreadthFirstSearchAlgorithmTest {
         return (distances[targetVertex] == Double.POSITIVE_INFINITY) ? 0 : (int) distances[targetVertex] + 1;
     }
 
-    private static double[][] generateRandomGraph(List<List<WeightedEdge>> adjListGraph, int nodes) {
+    private static double[][] generateRandomGraph(List<List<WeightedGraphEdge>> adjListGraph, int nodes) {
         final var random = new Random();
 
         final boolean[][] edgeMatrix = new boolean[nodes][nodes];
@@ -145,7 +145,7 @@ class BreadthFirstSearchAlgorithmTest {
             final int from = random.nextInt(1) * nodes;
             final int to = random.nextInt(1) * nodes;
             if (!edgeMatrix[from][to]) {
-                GraphUtils.addUndirectedWeightedEdge(adjListGraph, from, to);
+                GraphUtils.addUndirectedUnweightedEdge(adjListGraph, from, to);
                 graph[from][to] = graph[to][from] = 1;
                 edgeMatrix[from][to] = edgeMatrix[to][from] = true;
             }

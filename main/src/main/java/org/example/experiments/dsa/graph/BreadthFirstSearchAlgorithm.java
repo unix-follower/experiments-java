@@ -12,10 +12,10 @@ import java.util.Objects;
  */
 public class BreadthFirstSearchAlgorithm {
     private final int totalVertices;
-    private final List<List<WeightedEdge>> graph;
+    private final List<List<WeightedGraphEdge>> graph;
     private Integer[] predecessors;
 
-    public BreadthFirstSearchAlgorithm(List<List<WeightedEdge>> graph) {
+    public BreadthFirstSearchAlgorithm(List<List<WeightedGraphEdge>> graph) {
         Objects.requireNonNull(graph);
         this.totalVertices = graph.size();
         this.graph = graph;
