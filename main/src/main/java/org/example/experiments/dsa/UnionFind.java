@@ -30,8 +30,8 @@ public class UnionFind {
      * Creates a Union-Find with n elements, each in its own component.
      */
     public UnionFind(int numOfElements) {
-        if (numOfElements <= 0) {
-            throw new IllegalArgumentException("numOfElements must be > 0");
+        if (numOfElements < 0) {
+            throw new IllegalArgumentException("numOfElements must be >= 0");
         }
 
         this.size = numComponents = numOfElements;
