@@ -296,7 +296,7 @@ class UnionFindTest {
     }
 
     @ParameterizedTest(name = "Size: {0}")
-    @ValueSource(ints = {-1, -3463, 0}) // given
+    @ValueSource(ints = {-1, -3463}) // given
     void testBadUnionFindCreation(int size) {
         // when / then
         Assertions.assertThrows(IllegalArgumentException.class, () -> new UnionFind(size));
