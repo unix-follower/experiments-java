@@ -9,6 +9,7 @@ build/
 
 data/in
 data/out
+data/hw-experiments
 
 ### IntelliJ IDEA ###
 .idea
