@@ -4,8 +4,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.random.RandomGenerator;
 
 public final class GraphUtils {
@@ -123,5 +125,26 @@ public final class GraphUtils {
                 LOGGER.info(String.format("  %d -> %d (cost %.2f)", edge.from(), edge.to(), edge.weight()));
             }
         }
+    }
+
+    public static boolean isScc(int[] ids, List<List<Integer>> expectedSccs) {
+        final Set<Integer> set = new HashSet<>();
+        final Set<Integer> sccComponentIds = new HashSet<>();
+        for (List<Integer> indexes : expectedSccs) {
+            set.clear();
+            int componentId = 0;
+            for (int index : indexes) {
+                componentId = ids[index];
+                set.add(componentId);
+            }
+            if (sccComponentIds.contains(componentId)) {
+                return false;
+            }
+            if (set.size() != 1) {
+                return false;
+            }
+            sccComponentIds.add(componentId);
+        }
+        return true;
     }
 }
